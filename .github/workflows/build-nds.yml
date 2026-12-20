@@ -1,0 +1,30 @@
+name: Build NDS ROM
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: skylyrac/blocksds:slim-latest
+
+    env:
+      BLOCKSDS: /opt/blocksds/core
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build .nds ROM
+        run: make -j$(nproc)
+
+      - name: Upload .nds artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket_vital_nds
+          path: "*.nds"
